@@ -1,6 +1,6 @@
 # Delay heterogeneity and bump attractors: MATLAB code
 
-Code for "Delay Heterogeneity Pins Bump Locations in Neural Fields" (Parks and Kilpatrick), working title.
+Code for "Heterogeneous Delays Break the Translation Symmetry of Continuous Bump Attractors" (Parks and Kilpatrick). Released under the MIT License.
 Written and run with MATLAB R2026b. No toolboxes are needed beyond base MATLAB.
 
 ## Layout
@@ -17,11 +17,15 @@ Written and run with MATLAB R2026b. No toolboxes are needed beyond base MATLAB.
 | figure | script | notes |
 |---|---|---|
 | Fig. 3B,C | `fig3_run.m` | about 20 s; the TikZ source of Fig. 3 uses these curves |
-| Fig. 4 | `fig4_run.m` | about 4 min |
-| Fig. 5A,B | `fig5ab_run.m`, `fig5ab_plot.m` | full model and reduced Fourier system, a few minutes |
-| Fig. 5C | `fig5c_run.m`, `fig5c_modes_run.m`, `fig5c_plot.m` | about 1 min; the mode-system points take about 30 min (run 12 chunks in parallel: `chunk=1; fig5c_modes_run`) |
-| (phi, omega) plane | `fig_plane.m` | landing shift as a function of position and width perturbation; about 3 min |
-| checks | `check_fourier_formula.m`, `check_reduced_modes.m`, `sec5_decay_rates.m` | not figures; `check_fourier_formula.m` needs the data from a delay-class sweep (not yet included) |
+| Fig. 4 | `fig4_run.m` | exact final shift, four panels; about 4 min |
+| Fig. 5 | `fig_spacetime.m` | space-time simulation and edge displacements for a width perturbation; about 1 min |
+| Fig. 6 | `fig_plane.m` | polar map of the net shift and zoomed trajectories (strong heterogeneity); about 1 min |
+| Fig. 7A,B | `fig5ab_run.m`, `fig5ab_plot.m` | full model and reduced Fourier system, a few minutes |
+| Fig. 7C | `fig5c_run.m`, `fig5c_modes_run.m`, `fig5c_modes_combine.m`, `fig5c_plot.m` | about 1 min; the mode-system points take about 30 min of computing, so run the 12 chunks in parallel (`matlab -batch "chunk=1; fig5c_modes_run"`, chunk = 1..12), then `fig5c_modes_combine`, then `fig5c_plot` |
+| Fig. 8 | `fig_sec5.m` | activity-dependent versus constant delay, Section 5; about 2 min |
+| checks | `check_fourier_formula.m`, `check_fourier_small_eps.m`, `check_reduced_modes.m`, `sec5_decay_rates.m` | not figures; `check_fourier_formula.m` needs `p3_data.mat`, full-model simulations for a presynaptic and a postsynaptic delay, which are not included, and stops with an error message without it |
+
+Figs. 1 and 2 are drawn in TikZ and are not produced by this code, apart from the 3D schematic in Fig. 2C.
 
 ## Run
 
@@ -36,7 +40,8 @@ fig3_run
 - Run the eps = 0 control: the bump must not drift (translation invariance). `drift_run.m` subtracts it.
 - Keep the initial width perturbation small. The theory is linear in omega(0) (Fig. 4D).
 
+File names beginning `fig5` (`fig5ab_*`, `fig5c_*`, `fig5_data.mat`, `fig5_psicompare.pdf`) belong to Fig. 7 of the paper; they kept their names from an earlier numbering.
+
 ## TODO before release
 
-- choose a license
 - archive a tagged release on Zenodo and put the DOI in the paper's data availability statement

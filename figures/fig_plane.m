@@ -1,51 +1,51 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
-% FIG_PLANE  (phi, omega) plane for a periodic presynaptic delay heterogeneity f(y) = 1 - cos(2y), tau = 0, eps = 1.
-%  A  full-model trajectories phi(t) vs omega(t) from several bump positions s, for a contraction (omega<0) and an expansion (omega>0)
-%  B  landing shift phi_inf(s, omega(0)) from Eq. (exactshift) as a heat map, with full-model landing points on top
-par = base_par();  par.eps = 0.5;  par.tau = 0;  par.f = @(x,y) 1 - cos(2*y);  par.T = 12;
-abar = pi/2 - 0.5*asin(par.theta);  wrap = @(z) mod(z+pi,2*pi)-pi;
-Aof = @(om) par.theta./cos(abar + om);                       % initial amplitude that gives width perturbation om
-cfun = @(s) arrayfun(@(ss) exact_shift(par, ss), s);        % phi_inf per unit omega(0)
-oms = [-0.05 0.05];  sA = [-0.785 -0.3 0.3 0.785 1.2 1.571];
-cols = [0.00 0.45 0.74; 0.30 0.75 0.93; 0.93 0.69 0.13; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56];
-fig = figure('Position', [100 100 1000 420]);  tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-lab = @(ax, c) text(ax, -0.2, 1.05, c, 'Units', 'normalized', 'FontSize', 22, 'FontName', 'Times');
-axA = nexttile; hold on;
-for i = 1:numel(sA)
-    for om = oms
-        p = par;  p.s0 = sA(i);  p.A = Aof(om);  r = drift_run(p);
-        plot(r.phi, r.om, '-', 'Color', cols(i,:), 'LineWidth', 1.8);
-        plot(r.phi(1), r.om(1), 'o', 'Color', cols(i,:), 'MarkerFaceColor', cols(i,:), 'MarkerSize', 5);
-        ex = exact_shift(par, sA(i));  plot(ex*r.om0, 0, 'k+', 'MarkerSize', 8);
-    end
+% FIG_PLANE  Fig. 6: net shift s_inf - s_0 of the bump after a width perturbation, from the reduced edge flow in (s,h)
+%  (centre s, half-width h) with delay law tau(x,y) = D0[1 + kappa (cos x + cos y)/2], D0 = 0.8, kappa = 0.9, theta = 0.5.
+%  A  polar colour map (angle = s, radius = h); black circle = stationary bumps, h = a.
+%  B  zoomed wedge between the two sign changes of the shift (s = 0 and s = pi), six trajectories (an expansion and a contraction at each of three positions, sharing radii)
+%     relaxing onto the circle (open circle = start, dot = end); dotted arcs = the two initial radii.
+TH=0.5; D0=0.8; k=0.9; a=pi/2-0.5*asin(TH);
+tau=@(x,y) D0*(1+k*(cos(x)+cos(y))/2);
+function d = rhs(s,h,TH,tau)
+  g=1/(1-cos(2*h)); p=g; q=g*cos(2*h);
+  tpp=tau(s+h,s+h); tmm=tau(s-h,s-h); tpm=tau(s+h,s-h);
+  dM=(1+p*tpp)*(1+p*tmm)-q^2*tpm^2; gh=sin(2*h)-TH;
+  d=[g*p*gh*(tmm-tpp)/(2*dM), g*gh*(2+p*(tpp+tmm)-2*q*tpm)/(2*dM)];
 end
-xline(0, 'k:');  yline(0, 'k-', 'LineWidth', 0.8);
-xlabel('shift $\phi$', 'Interpreter', 'latex', 'FontSize', 15);  ylabel('width perturbation $\omega$', 'Interpreter', 'latex', 'FontSize', 15);
-set(axA, 'FontSize', 12, 'Box', 'off');  lab(axA, 'A');
-axB = nexttile; hold on;
-sg = linspace(-pi, pi, 400);  og = linspace(-0.06, 0.06, 121);  c = cfun(sg);
-imagesc(axB, sg, og, og'*c);  set(axB, 'YDir', 'normal');
-lim = max(abs(og'*c), [], 'all');  clim(axB, [-lim lim]);
-colormap(axB, [linspace(0.15,1,128)' linspace(0.35,1,128)' ones(128,1); ones(128,1) linspace(1,0.3,128)' linspace(1,0.15,128)']);
-cb = colorbar(axB);  cb.Label.String = 'final shift $\phi_\infty$';  cb.Label.Interpreter = 'latex';  cb.Label.FontSize = 14;
-% full-model landing points
-sv = linspace(-pi, pi, 13);  sv(end) = [];  omv = [-0.05 -0.025 0.025 0.05];
-ctrl = cell(size(sv));  for k = 1:numel(sv), q = par; q.s0 = sv(k); q.eps = 0; ctrl{k} = sim_hetdelay_ring(q); end
-xs = []; ys = []; vs = [];
-for k = 1:numel(sv)
-    for om = omv
-        q = par;  q.s0 = sv(k);  q.A = Aof(om);  r = drift_run(q, ctrl{k});
-        xs(end+1) = sv(k);  ys(end+1) = r.om0;  vs(end+1) = r.phi_inf;
-    end
+function z = rk4(z,dt,TH,tau)
+  f=@(z) rhs(z(1),z(2),TH,tau);
+  a1=f(z); b=f(z+dt/2*a1); c=f(z+dt/2*b); d=f(z+dt*c); z=z+dt/6*(a1+2*b+2*c+d);
 end
-scatter(axB, xs, ys, 70, vs, 'filled', 'MarkerEdgeColor', 'k', 'LineWidth', 0.8);
-% zeros of the displacement coefficient, and their direction for expansions (omega>0): attract where c' < 0
-zs = sg(find(c(1:end-1).*c(2:end) < 0));
-for z = zs, xline(axB, z, 'k--', 'LineWidth', 0.8); end
-xlabel('bump position $s$', 'Interpreter', 'latex', 'FontSize', 15);  ylabel('initial width perturbation $\omega(0)$', 'Interpreter', 'latex', 'FontSize', 15);
-set(axB, 'FontSize', 12, 'XLim', [-pi pi], 'YLim', [-0.06 0.06], 'Box', 'on');  lab(axB, 'B');
-exportgraphics(fig, 'fig_plane.png', 'Resolution', 260);  exportgraphics(fig, 'fig_plane.pdf', 'ContentType', 'image', 'Resolution', 300);
-save('fig_plane_data.mat', 'sg', 'c', 'zs', 'xs', 'ys', 'vs');
-pred = arrayfun(@(a,b) exact_shift(par,a)*b, xs, ys);
-fprintf('sim/linear-theory ratio: median %.2f, range [%.2f %.2f] (|pred|>0.002)\n', median(vs(abs(pred)>0.002)./pred(abs(pred)>0.002)), min(vs(abs(pred)>0.002)./pred(abs(pred)>0.002)), max(vs(abs(pred)>0.002)./pred(abs(pred)>0.002)));
-fprintf('zeros of c(s): '); fprintf('%.3f ', zs); fprintf('\n');
+% background: net shift
+ns=120; nh=40; sg=linspace(-pi,pi,ns+1); hg=linspace(0.6,2.0,nh+1);
+Z=zeros(nh+1,ns+1);
+for i=1:ns+1, for j=1:nh+1, z=[sg(i) hg(j)]; for n=1:300, z=rk4(z,0.1,TH,tau); end, Z(j,i)=z(1)-sg(i); end, end
+
+cm=[linspace(0.15,1,128)' linspace(0.35,1,128)' ones(128,1); ones(128,1) linspace(1,0.3,128)' linspace(1,0.15,128)'];
+fig=figure('Position',[100 100 1150 460]); tiledlayout(1,2,'TileSpacing','compact','Padding','compact');
+% background on a finer grid for the zoom
+function Zf = netshift(sg,hg,TH,tau)
+  Zf=zeros(numel(hg),numel(sg));
+  for i=1:numel(sg), for j=1:numel(hg), z=[sg(i) hg(j)]; for n=1:300, z=rk4(z,0.1,TH,tau); end, Zf(j,i)=z(1)-sg(i); end, end
+end
+[T,R]=meshgrid(sg,hg);
+ax1=nexttile; hold on;
+surf(ax1,R.*cos(T),R.*sin(T),zeros(size(Z)),Z,'EdgeColor','none','FaceColor','interp'); view(2); axis equal off; clim([-0.1 0.1]); colormap(ax1,cm);
+plot3(a*cos(th_()),a*sin(th_()),ones(1,400),'k-','LineWidth',2);
+s1=-0.15; s2=pi+0.15; hz1=0.95; hz2=1.85;
+text(ax1,-2.1,2.0,3,'A','FontSize',22,'FontName','Times');
+% zoom
+sz=linspace(s1,s2,90); hz=linspace(hz1,hz2,40); Zz=netshift(sz,hz,TH,tau); [Tz,Rz]=meshgrid(sz,hz);
+ax2=nexttile; hold on;
+surf(ax2,Rz.*cos(Tz),Rz.*sin(Tz),zeros(size(Zz)),Zz,'EdgeColor','none','FaceColor','interp'); view(2); axis equal off; clim([-0.1 0.1]); colormap(ax2,cm);
+plot3(a*cos(linspace(s1,s2,100)),a*sin(linspace(s1,s2,100)),ones(1,100),'k-','LineWidth',3);
+for s0=[0.7 1.57 2.45], for h0=[a+0.45 a-0.45]
+  z=[s0 h0]; P=z; for n=1:300, z=rk4(z,0.1,TH,tau); P(end+1,:)=z; end
+  plot3(P(:,2).*cos(P(:,1)),P(:,2).*sin(P(:,1)),2*ones(size(P,1),1),'-','Color',[.1 .1 .1],'LineWidth',2.2);
+  plot3(h0*cos(s0),h0*sin(s0),3,'o','MarkerSize',8,'MarkerFaceColor','w','MarkerEdgeColor',[.86 .15 .15],'LineWidth',2);
+  plot3(P(end,2)*cos(P(end,1)),P(end,2)*sin(P(end,1)),3,'k.','MarkerSize',18);
+end, end
+for h0=[a+0.45 a-0.45], tq=linspace(s1,s2,100); plot3(h0*cos(tq),h0*sin(tq),1.5*ones(size(tq)),':','Color',[.3 .3 .3],'LineWidth',1); end
+text(ax2,-0.2,1.95,3,'B','FontSize',22,'FontName','Times');
+cb=colorbar(ax2); cb.Layout.Tile='east'; cb.Label.String='net shift $s_\infty-s_0$'; cb.Label.Interpreter='latex'; cb.Label.FontSize=14;
+exportgraphics(fig,'fig_plane.png','Resolution',200); exportgraphics(fig,'fig_plane.pdf','ContentType','image','Resolution',300);
+function t=th_(), t=linspace(-pi,pi,400); end

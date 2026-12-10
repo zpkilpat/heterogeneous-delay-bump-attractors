@@ -5,6 +5,10 @@ abar = pi/2 - 0.5*asin(par.theta);  wrap = @(z) mod(z + pi, 2*pi) - pi;
 xq = linspace(-pi, pi, 2001);  xq(end) = [];
 g = @(u) 1 - cos(2*u);
 cls = {@(x,y) g(y), @(x,y) g(x)};  names = {'presynaptic', 'postsynaptic'};
+if ~isfile('p3_data.mat')
+    error('check_fourier_formula:data', ['p3_data.mat is not included in this repository. It holds full-model simulations at the grid sv ', ...
+        'for the presynaptic and postsynaptic delays (D{1}, D{2}, each with fields sv and sim), and this check cannot run without it.']);
+end
 load p3_data.mat   % D{1} pre, D{2} post, simulated at sv
 for c = 1:2
     f = cls{c};  p = par;  p.f = f;
