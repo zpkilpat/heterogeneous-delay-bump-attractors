@@ -21,22 +21,24 @@ Z=zeros(nh+1,ns+1);
 for i=1:ns+1, for j=1:nh+1, z=[sg(i) hg(j)]; for n=1:300, z=rk4(z,0.1,TH,tau); end, Z(j,i)=z(1)-sg(i); end, end
 
 cm=[linspace(0.15,1,128)' linspace(0.35,1,128)' ones(128,1); ones(128,1) linspace(1,0.3,128)' linspace(1,0.15,128)'];
-fig=figure('Position',[100 100 1150 460]); tiledlayout(1,2,'TileSpacing','compact','Padding','compact');
+fig=figure('Position',[100 100 1300 470]); tiledlayout(1,10,'TileSpacing','compact','Padding','compact');
 % background on a finer grid for the zoom
 function Zf = netshift(sg,hg,TH,tau)
   Zf=zeros(numel(hg),numel(sg));
   for i=1:numel(sg), for j=1:numel(hg), z=[sg(i) hg(j)]; for n=1:300, z=rk4(z,0.1,TH,tau); end, Zf(j,i)=z(1)-sg(i); end, end
 end
 [T,R]=meshgrid(sg,hg);
-ax1=nexttile; hold on;
-surf(ax1,R.*cos(T),R.*sin(T),zeros(size(Z)),Z,'EdgeColor','none','FaceColor','interp'); view(2); axis equal off; clim([-0.1 0.1]); colormap(ax1,cm);
+ax1=nexttile([1 4]); hold on;
+surf(ax1,R.*cos(T),R.*sin(T),zeros(size(Z)),Z,'EdgeColor','none','FaceColor','interp'); view(2); axis equal off; axis(ax1,'tight'); clim([-0.1 0.1]); colormap(ax1,cm);
 plot3(a*cos(th_()),a*sin(th_()),ones(1,400),'k-','LineWidth',2);
 s1=-0.15; s2=pi+0.15; hz1=0.95; hz2=1.85;
-text(ax1,-2.1,2.0,3,'A','FontSize',22,'FontName','Times');
+tq=linspace(s1,s2,100);  % dashed outline of the region magnified in B
+plot3(ax1,[hz1*cos(tq) hz2*cos(fliplr(tq)) hz1*cos(s1)],[hz1*sin(tq) hz2*sin(fliplr(tq)) hz1*sin(s1)],2*ones(1,2*numel(tq)+1),'--','Color',[.2 .2 .2],'LineWidth',1.5);
+text(ax1,0.0,0.99,'A','Units','normalized','FontSize',26,'FontName','Times','VerticalAlignment','top');
 % zoom
 sz=linspace(s1,s2,90); hz=linspace(hz1,hz2,40); Zz=netshift(sz,hz,TH,tau); [Tz,Rz]=meshgrid(sz,hz);
-ax2=nexttile; hold on;
-surf(ax2,Rz.*cos(Tz),Rz.*sin(Tz),zeros(size(Zz)),Zz,'EdgeColor','none','FaceColor','interp'); view(2); axis equal off; clim([-0.1 0.1]); colormap(ax2,cm);
+ax2=nexttile([1 6]); hold on;
+surf(ax2,Rz.*cos(Tz),Rz.*sin(Tz),zeros(size(Zz)),Zz,'EdgeColor','none','FaceColor','interp'); view(2); axis equal off; axis(ax2,'tight'); clim([-0.1 0.1]); colormap(ax2,cm);
 plot3(a*cos(linspace(s1,s2,100)),a*sin(linspace(s1,s2,100)),ones(1,100),'k-','LineWidth',3);
 for s0=[0.7 1.57 2.45], for h0=[a+0.45 a-0.45]
   z=[s0 h0]; P=z; for n=1:300, z=rk4(z,0.1,TH,tau); P(end+1,:)=z; end
@@ -45,7 +47,7 @@ for s0=[0.7 1.57 2.45], for h0=[a+0.45 a-0.45]
   plot3(P(end,2)*cos(P(end,1)),P(end,2)*sin(P(end,1)),3,'k.','MarkerSize',18);
 end, end
 for h0=[a+0.45 a-0.45], tq=linspace(s1,s2,100); plot3(h0*cos(tq),h0*sin(tq),1.5*ones(size(tq)),':','Color',[.3 .3 .3],'LineWidth',1); end
-text(ax2,-0.2,1.95,3,'B','FontSize',22,'FontName','Times');
-cb=colorbar(ax2); cb.Layout.Tile='east'; cb.Label.String='net shift $s_\infty-s_0$'; cb.Label.Interpreter='latex'; cb.Label.FontSize=14;
-exportgraphics(fig,'fig_plane.png','Resolution',200); exportgraphics(fig,'fig_plane.pdf','ContentType','image','Resolution',300);
+text(ax2,0.0,0.99,'B','Units','normalized','FontSize',26,'FontName','Times','VerticalAlignment','top');
+cb=colorbar(ax2); cb.Layout.Tile='east'; cb.Label.String='net shift $s_\infty-s_0$'; cb.Label.Interpreter='latex'; cb.Label.FontSize=18; cb.FontSize=15;
+exportgraphics(fig,'fig_plane.png','Resolution',200); exportgraphics(fig,'fig_plane.pdf','ContentType','image','Resolution',300,'Padding','tight');
 function t=th_(), t=linspace(-pi,pi,400); end

@@ -1,6 +1,6 @@
 # Delay heterogeneity and bump attractors: MATLAB code
 
-Code for "Heterogeneous Delays Break the Translation Symmetry of Continuous Bump Attractors" (Parks and Kilpatrick). Released under the MIT License.
+Code for "Heterogeneous Delays Break Translation Symmetry of Continuous Bump Attractors" (Parks and Kilpatrick). Released under the MIT License.
 Written and run with MATLAB R2026b. No toolboxes are needed beyond base MATLAB.
 
 ## Layout
@@ -16,7 +16,7 @@ Written and run with MATLAB R2026b. No toolboxes are needed beyond base MATLAB.
 
 | figure | script | notes |
 |---|---|---|
-| Fig. 3B,C | `fig3_run.m` | about 20 s; the TikZ source of Fig. 3 uses these curves |
+| Fig. 3B-E | `fig3_cases.m` | about 6 min; writes the curves for panels B and C (`fig3_tikz_coords.txt`) and the images for D and E |
 | Fig. 4 | `fig4_run.m` | exact final shift, four panels; about 4 min |
 | Fig. 5 | `fig_spacetime.m` | space-time simulation and edge displacements for a width perturbation; about 1 min |
 | Fig. 6 | `fig_plane.m` | polar map of the net shift and zoomed trajectories (strong heterogeneity); about 1 min |
@@ -31,7 +31,7 @@ Figs. 1 and 2 are drawn in TikZ and are not produced by this code, apart from th
 
 ```matlab
 cd figures
-fig3_run
+fig3_cases
 ```
 
 ## Notes
