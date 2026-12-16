@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Code for: Heterogeneous Delays Bias Bump Stability While Preserving a Continuous Attractor"
+authors:
+  - family-names: Parks
+    given-names: Noah
+    affiliation: "Department of Applied Mathematics, University of Colorado Boulder"
+  - family-names: Kilpatrick
+    given-names: Zachary P.
+    affiliation: "Department of Applied Mathematics, University of Colorado Boulder"
+license: MIT
+repository-code: "https://github.com/zpkilpat/heterogeneous-delay-bump-attractors"
+keywords:
+  - neural fields
+  - delay differential equations
+  - bump attractors
+  - interface methods
+  - Fourier basis expansion

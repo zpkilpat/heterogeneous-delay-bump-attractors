@@ -1,6 +1,6 @@
 addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
-% RUN_FIG3B  Time courses of the width and position perturbations after a symmetric width
-% perturbation of the bump: full model versus the reduced system of Section 3.3.
+% FIG3_RUN  Fig. 3B,C: time courses of the width and position perturbations after a symmetric width
+% perturbation of the bump: full model versus the reduced system of Section 3.4, Eq. (11).
 %
 % Output: fig3b_timecourses.pdf and fig3b_data.mat
 %
@@ -16,7 +16,7 @@ clear; close all;
 
 par.N = 256;   par.dt = 0.01;  par.T = 15;
 par.theta = 0.5;  par.kappa = 40;
-par.tau = 0;                         % zero hard delay (Section 3.3)
+par.tau = 0;                         % zero hard delay (Section 3.4)
 par.f = @(x, y) 1 - cos(x.*y);       % heterogeneity used in the Fourier comparison
 abar0 = pi/2 - 0.5*asin(par.theta);  % half-width of the stationary (wide) bump
 par.A = 2*sin(abar0) + 0.1;          % stationary amplitude plus a small width perturbation; the theory is

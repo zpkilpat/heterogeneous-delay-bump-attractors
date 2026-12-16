@@ -1,5 +1,5 @@
 addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
-% FIG5AB_RUN  Fourier-mode check (Fig. 5A,B): full model versus the reduced Fourier system, Eqs. (fourier1)-(fouriern).
+% FIG7AB_RUN  Fourier-mode check (Fig. 7A,B): full model versus the reduced Fourier system, Eqs. (14)-(15).
 % tau(x,y) = 5 + 0.1*(2 - cos(2(x-y))), u(x,t<=0) = 2cos(x) + cos(cosh(x)), Heaviside limit via a steep sigmoid in the full model.
 tau0 = 5;  eps0 = 0.1;  theta = 0.1;  N = 256;  dt = 0.01;  T = 15;  M = 16;
 fdel = @(x,y) 2 - cos(2*(x - y));
@@ -42,7 +42,7 @@ for k = 1:nst
     ap(D+k+1) = apn;  am(D+k+1) = amn;
 end
 red.t = (0:nst)*dt;  for n = 1:4, red.m(n,:) = abs(UH(M+1+n,:)); end
-save('fig5ab_data.mat', 'full', 'red', 'par');
+save('fig7ab_data.mat', 'full', 'red', 'par');
 fprintf('final |u1|: full %.4f reduced %.4f ; min |u1| full %.4f reduced %.4f\n', full.m(1,end), red.m(1,end), min(full.m(1,:)), min(red.m(1,:)));
 for n = 2:4, fprintf('n=%d t=0: full %.4f red %.4f ; t=3: full %.4f red %.4f ; t=6: full %.4f red %.4f\n', n, full.m(n,1), red.m(n,1), full.m(n,find(full.t>=3,1)), red.m(n,find(red.t>=3,1)), full.m(n,find(full.t>=6,1)), red.m(n,find(red.t>=6,1))); end
 

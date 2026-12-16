@@ -1,5 +1,6 @@
 *.asv
 *.mat
+*.log
 *.png
 *.pdf
-*.log
+.DS_Store

@@ -1,4 +1,4 @@
-% FIG_RATES  Appendix B figure: dominant nonzero decay rates of the characteristic equations of Section 5
+% FIG_RATES  Not in the paper. Check figure: dominant nonzero decay rates of the characteristic equations of Section 5
 % (frozen-delay analysis) against the threshold theta, for tau0 = 2, tau1 = tau0/(1+beta) = 1.
 %  A  width modes: lambda = -1 + cot(a)^2 exp(-lambda tau), tau = tau0 (expansion), tau1 (contraction), mean delay tau2 (constant)
 %  B  shift mode: (l+1-g0 e^{-l tau0})(l+1-g0 e^{-l tau1}) = g2^2 e^{-l(tau0+tau1)} (activity dependent) versus

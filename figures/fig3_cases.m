@@ -1,11 +1,11 @@
 addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
-% FIG3_CASES  Data for Fig. 3B-E (about 6 min).
+% FIG3_CASES  Data for Fig. 3B-D (about 6 min). Panel A is drawn in TikZ.
 %  B, C  width relaxation and position drift for a small and a large initial width perturbation: full model against the
 %        reduced system, each normalised by omega(0). The reduced system and the exact shift are linear in omega(0), so one
 %        reduced curve serves both cases.
-%  D     space-time heat map (hot) of the effect of the delay (difference from the eps = 0 control), contraction case.
-%  E     final shift against the initial width perturbation, full model against the linear theory.
-% Output: fig3_cases.mat, fig3_tikz_coords.txt (curves for the TikZ panels B and C), fig3d_heat.pdf, fig3e_sweep.pdf
+%  D     final shift against the initial width perturbation: full model, Eq. (6) and the nonlinear edge flow (Section 3.3).
+%  Extra, not in the paper: space-time heat map of the effect of the delay (difference from the eps = 0 control), contraction case.
+% Output: fig3_cases.mat, fig3_tikz_coords.txt (curves for the TikZ panels B and C), fig3e_sweep.pdf (panel D), fig3d_heat.pdf (extra)
 clear; close all;
 par = base_par();                         % eps = 0.3, f = 1 - cos(xy), theta = 0.5, kappa = 40, s0 = 1
 abar = pi/2 - 0.5*asin(par.theta);
@@ -62,7 +62,7 @@ for k = 1:numel(sw)
 end
 save('fig3_cases.mat', 'out', 'oms', 'phs', 'sw');
 fid = fopen('fig3_tikz_coords.txt', 'a');  fprintf(fid, 'sweep\n');  fprintf(fid, '%.4f %.5f\n', [oms; phs]);  fclose(fid);
-% ---- E plot: nonlinear edge flow of Appendix A (centre s and half-width h) -------------------------------
+% ---- D plot: nonlinear edge flow of Section 3.3 (centre s and half-width h) -------------------------------
 tauf = @(x, y) par.eps*(1 - cos(x.*y));
 oo = linspace(-0.22, 0.22, 45);  phn = zeros(size(oo));
 for k = 1:numel(oo)
@@ -78,13 +78,13 @@ figure('Position', [100 100 520 380]);  hold on;
 plot(oo, out.exact_inf*oo, '-', 'Color', [0.1 0.55 0.25], 'LineWidth', 2);
 plot(oo, phn, '-', 'Color', [0.5 0.5 0.5], 'LineWidth', 2.4);
 plot(oms, phs, 'o', 'Color', [0 0.447 0.741], 'MarkerFaceColor', [0 0.447 0.741], 'MarkerSize', 7);
-xline(0, ':');  yline(0, ':');  xlabel('$\omega(0)$', 'Interpreter', 'latex', 'FontSize', 18);
-ylabel('$\phi_\infty$', 'Interpreter', 'latex', 'FontSize', 18);  set(gca, 'FontSize', 14);
-legend({'linear, Eq. (7)', 'nonlinear edge flow', 'full model'}, 'Location', 'northwest', 'Box', 'off');
+xline(0, ':');  yline(0, ':');  xlabel('$\omega(0)$', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('$\phi_\infty$', 'Interpreter', 'latex', 'FontSize', 14);  set(gca, 'FontSize', 12, 'TickLabelInterpreter', 'latex');
+legend({'linear theory', 'nonlinear edge flow', 'full model'}, 'Location', 'northwest', 'Box', 'off', 'FontSize', 13, 'FontName', 'Helvetica');
 exportgraphics(gcf, 'fig3e_sweep.pdf', 'ContentType', 'vector');
 
 function d = edgeflow(z, TH, tau)
-% Nonlinear edge flow, Eq. (strongflow) of Appendix A, for z = (s, h); w = cos.
+% Nonlinear edge flow, Eq. (7) of Section 3.3, for z = (s, h); w = cos.
 s = z(1);  h = z(2);  g = 1/(1 - cos(2*h));
 M = [1 + g*tau(s+h, s+h), -g*cos(2*h)*tau(s+h, s-h); -g*cos(2*h)*tau(s-h, s+h), 1 + g*tau(s-h, s-h)];
 ad = M \ (g*(sin(2*h) - TH)*[1; -1]);

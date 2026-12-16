@@ -1,5 +1,8 @@
 function out = layer_model(th, kind, tau0, beta, T, M, dt)
-% Vectorised edge-layer model. Neuron e in the layer between the stationary and displaced edge has its own delay state.
+% LAYER_MODEL  Edge-layer model of Section 5. Each location e in the layer between the stationary and the displaced edge carries its own delay.
+%   Inputs: th threshold, kind 'exp', 'con' or 'shift', tau0 and beta as in the delay equation, T final time,
+%   M locations per layer, dt time step. Edge displacements are measured outward, with initial values (1,1), (-1,-1) and (1,-1) for the three kinds.
+%   Output: out.t, out.psi (the two edge displacements), out.width and out.shift (their half-sum and half-difference).
 a = pi/2 - 0.5*asin(th); w2 = cos(2*a); g = 1/(1-w2); tau1 = tau0/(1+beta);
 n = round(T/dt);
 switch kind, case 'exp', amp=[1 1]; case 'con', amp=[-1 -1]; case 'shift', amp=[1 -1]; end

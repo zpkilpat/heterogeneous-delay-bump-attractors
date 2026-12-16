@@ -1,5 +1,5 @@
 function [phi_per_om, lam] = exact_shift(par, s)
-% EXACT_SHIFT  Final shift per unit width perturbation, Eq. (exactshift), for the delay
+% EXACT_SHIFT  Final shift per unit width perturbation, Eq. (6), for the delay
 % tau(x,y) = par.tau + par.eps*par.f(x,y) and bump centre s (arguments wrapped onto the ring).
 % Also returns the leading nonzero real root lam of the Evans function (relaxation rate).
 abar = pi/2 - 0.5*asin(par.theta);

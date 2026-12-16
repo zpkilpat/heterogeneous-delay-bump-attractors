@@ -1,12 +1,15 @@
 function out = heaviside_ring_delay(th, kind, tau0, beta, T, eps, N, dt, tauc)
 % HEAVISIDE_RING_DELAY  Exact Heaviside ring model with an activity-dependent delay (Section 5), no smoothing of the gain.
 %   u_t = -u + int cos(x-y) H(u(y,t-tau(y,t)) - th) dy,   tau_t = tau0 - tau (1 + beta H(u - th)).
-%   The cosine kernel keeps u = a(t) cos x + b(t) sin x, so only a(t), b(t) and one delay per neuron are evolved.
+%   The cosine kernel keeps u = a(t) cos x + b(t) sin x, so only a(t), b(t) and one delay per location are evolved.
 %   Width and shift follow from R = sqrt(a^2+b^2):  half-width acos(th/R),  shift atan2(b,a).
 %   Pass tauc (constant delay) as the ninth argument for the constant-delay control.
+%   Inputs: th threshold, kind 'exp' (expansion), 'con' (contraction) or 'shift', tau0 and beta as in the delay equation,
+%   T final time, eps size of the initial perturbation, N grid points, dt time step.
+%   Output: out.t, out.width (half-width minus the stationary half-width), out.shift (position of the bump).
 abar0 = pi/2 - 0.5*asin(th);  A0 = 2*sin(abar0);
 y = -pi + 2*pi*((1:N)'-0.5)/N;  dy = 2*pi/N;  cy = cos(y);  sy = sin(y);
-n = round(T/dt);  m0 = ceil(tau0/dt) + 2;
+n = round(T/dt);  m0 = ceil(max(tau0, tau0/(1 + beta))/dt) + 2;
 a = zeros(1, m0+n+1);  b = a;  a(1:m0) = A0;
 switch kind
     case 'exp',   a(m0+1) = (1+eps)*A0;

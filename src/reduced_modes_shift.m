@@ -1,5 +1,5 @@
 function r = reduced_modes_shift(fdel, eps0, s0, theta, T)
-% Reduced Fourier system (all modes, Eqs. fourier1-fouriern) at tau = 0: final shift per unit width perturbation.
+% Reduced Fourier system (all modes, Eqs. 14-15) at tau = 0: final shift per unit width perturbation.
 N = 256; dt = 0.01; M = 16;  tau0 = 0;
 x = -pi + 2*pi*(0:N-1)'/N;  abar = pi/2 - 0.5*asin(theta);
 A = 2*sin(abar) + 0.1;  om0 = acos(theta/A) - abar;

@@ -1,10 +1,10 @@
 addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
-% RUN_FIG5  Final bump position as a function of the initial bump centre s: full model versus
-% (i) the finite-difference reduction (Eq. amari_ss), (ii) the Fourier reduction (Eq. fourier_ss),
-% and (iii) the exact edge-delay limit (Eq. exactshift). All curves are per unit initial width
+% FIG7C_RUN  Fig. 7C data: final bump position as a function of the initial bump centre s: full model versus
+% (i) the finite-difference reduction (Eq. 12), (ii) the Fourier reduction (Eq. 17),
+% and (iii) the exact edge-delay limit (Eq. 6). All curves are per unit initial width
 % perturbation omega(0), so that the comparison does not depend on the size of the perturbation.
 %
-% Output: fig5_psicompare.pdf and fig5_data.mat. Takes a few minutes (2 simulations per value of s).
+% Output: fig7c_psicompare.pdf and fig7c_data.mat. Takes a few minutes (2 simulations per value of s).
 clear; close all;
 
 par.N = 256;  par.dt = 0.01;  par.T = 12;
@@ -51,7 +51,7 @@ for k = 1:numel(sv)
     sim(k) = wrap(ph(2) - ph(1))/delta;
     fprintf('s = %+.3f   drift/omega(0) = %+.5f\n', sv(k), sim(k));
 end
-save('fig5_data.mat', 'par', 'delta', 'sg', 'fd', 'fo', 'ex', 'sv', 'sim');
+save('fig7c_data.mat', 'par', 'delta', 'sg', 'fd', 'fo', 'ex', 'sv', 'sim');
 
 % ---- figure ------------------------------------------------------------------------------------
 figure('Position', [100 100 560 420]);
@@ -64,4 +64,4 @@ ylabel('$\phi_\infty(s)/\omega(0)$', 'Interpreter', 'latex', 'FontSize', 16);
 legend({'Finite difference', 'Fourier', 'Exact (four edge delays)', 'Full-model simulation'}, ...
        'Location', 'northwest', 'Box', 'off', 'FontSize', 11);
 set(gca, 'FontSize', 13, 'XLim', [-pi pi]);
-exportgraphics(gcf, 'fig5_psicompare.pdf', 'ContentType', 'vector');
+exportgraphics(gcf, 'fig7c_psicompare.pdf', 'ContentType', 'vector');
