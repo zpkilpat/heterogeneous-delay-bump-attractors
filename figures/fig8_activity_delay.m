@@ -1,9 +1,9 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG8_ACTIVITY_DELAY  Section 5: stability of a bump with an activity-dependent delay (tau0 = 2, tau1 = 1, beta = 1).
 %  A  the model: bump over the delay profile it sets.  B  the three perturbation types and the delay each edge layer carries.
 %  C  shift relaxation phi(t)/phi(0) at theta = 0.5.  D  retained shift phi_inf/phi(0) against beta at theta = 0.7, tau0 = 4 (Heaviside ring, edge-layer model).
 %  Simulations are of the exact Heaviside ring (src/heaviside_ring_delay.m, no smoothing of the gain, eps = 0.1). The dotted curves are
 %  the edge-layer model (src/layer_model.m). The constant-delay control uses the mean delay tau2.
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 tau0 = 2;  beta = 1;  tau1 = tau0/(1+beta);  blue = [0 0.447 0.741];  red = [0.85 0.33 0.10];  dt = 0.01;
 % ---------------- simulations and closures at theta = 0.1 and 0.5
 TH = 0.5;  TW = 8;  TS = 12;

@@ -1,6 +1,6 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG7AB_RUN  Fourier-mode check (Fig. 7A,B): full model versus the reduced Fourier system, Eqs. (14)-(15).
 % tau(x,y) = 5 + 0.1*(2 - cos(2(x-y))), u(x,t<=0) = 2cos(x) + cos(cosh(x)), Heaviside limit via a steep sigmoid in the full model.
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 tau0 = 5;  eps0 = 0.1;  theta = 0.1;  N = 256;  dt = 0.01;  T = 15;  M = 16;
 fdel = @(x,y) 2 - cos(2*(x - y));
 x = -pi + 2*pi*(0:N-1)'/N;

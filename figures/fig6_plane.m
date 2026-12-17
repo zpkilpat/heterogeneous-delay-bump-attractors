@@ -1,9 +1,9 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG6_PLANE  Fig. 6: net shift s_inf - s_0 of the bump after a width perturbation, from the reduced edge flow in (s,h)
 %  (centre s, half-width h) with delay law tau(x,y) = D0[1 + rho (cos x + cos y)/2], D0 = 0.8, rho = 0.9, theta = 0.5.
 %  A  polar colour map (angle = s, radius = h); black circle = stationary bumps, h = a.
 %  B  zoomed wedge between the two sign changes of the shift (s = 0 and s = pi), six trajectories (an expansion and a contraction at each of three positions, sharing radii)
 %     relaxing onto the circle (open circle = start, dot = end); dotted arcs = the two initial radii.
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 TH=0.5; D0=0.8; k=0.9; a=pi/2-0.5*asin(TH);
 tau=@(x,y) D0*(1+k*(cos(x)+cos(y))/2);
 function d = rhs(s,h,TH,tau)

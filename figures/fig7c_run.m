@@ -1,10 +1,10 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG7C_RUN  Fig. 7C data: final bump position as a function of the initial bump centre s: full model versus
 % (i) the finite-difference reduction (Eq. 12), (ii) the Fourier reduction (Eq. 17),
 % and (iii) the exact edge-delay limit (Eq. 6). All curves are per unit initial width
 % perturbation omega(0), so that the comparison does not depend on the size of the perturbation.
 %
 % Output: fig7c_psicompare.pdf and fig7c_data.mat. Takes a few minutes (2 simulations per value of s).
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 clear; close all;
 
 par.N = 256;  par.dt = 0.01;  par.T = 12;

@@ -1,11 +1,10 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
-% FIG3_CASES  Data for Fig. 3B-D (about 6 min). Panel A is drawn in TikZ.
-%  B, C  width relaxation and position drift for a small and a large initial width perturbation: full model against the
+% FIG3_CASES  Data for Fig. 3B-D (about 1 min). Panel A is drawn in TikZ.
+%  B     final shift against the initial width perturbation: full model, Eq. (6) and the nonlinear edge flow (Section 3.3).
+%  C, D  width relaxation and position drift for a small and a large initial width perturbation: full model against the
 %        reduced system, each normalised by omega(0). The reduced system and the exact shift are linear in omega(0), so one
 %        reduced curve serves both cases.
-%  D     final shift against the initial width perturbation: full model, Eq. (6) and the nonlinear edge flow (Section 3.3).
-%  Extra, not in the paper: space-time heat map of the effect of the delay (difference from the eps = 0 control), contraction case.
-% Output: fig3_cases.mat, fig3_tikz_coords.txt (curves for the TikZ panels B and C), fig3e_sweep.pdf (panel D), fig3d_heat.pdf (extra)
+% Output: fig3_cases.mat, fig3_tikz_coords.txt (curves for the TikZ panels C and D, and the sweep for panel B), fig3e_sweep.pdf (panel B)
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 clear; close all;
 par = base_par();                         % eps = 0.3, f = 1 - cos(xy), theta = 0.5, kappa = 40, s0 = 1
 abar = pi/2 - 0.5*asin(par.theta);
@@ -36,22 +35,7 @@ fprintf(fid, '\nred_phi\n'); fprintf(fid, '(%.3f,%.4f) -- ', [ts(1:2:end); out.r
 fprintf(fid, '\ninf %.5f %.5f\n', out.red_inf, out.exact_inf);  fclose(fid);
 fprintf('reduced phi_inf/omega(0) = %+.5f, exact = %+.5f\n', out.red_inf, out.exact_inf);
 
-% ---- D: effect of the delay, contraction case -----------------------------------------------
-% Difference between the heterogeneous run and the eps = 0 control with the same initial condition (omega(0) = -0.2), which
-% removes the large decaying amplitude and isolates what the delay does.
-pD = par;  pD.T = 10;  pD.A = pD.theta/cos(abar - 0.2);
-HD = sim_hetdelay_ring(pD);  qD = pD;  qD.eps = 0;  CD = sim_hetdelay_ring(qD);
-x = HD.x;  selD = HD.t <= 8;  Dv = HD.U(:, selD) - CD.U(:, selD);
-figure('Position', [100 100 640 380]);
-imagesc(HD.t(selD), x, Dv);  axis xy;  hold on;  colormap(hot);  m = max(abs(Dv(:)));  clim([-m m]);
-contour(HD.t(selD), x, HD.U(:, selD), [par.theta par.theta], 'c', 'LineWidth', 2);      % edges with the delay
-contour(HD.t(selD), x, CD.U(:, selD), [par.theta par.theta], 'w--', 'LineWidth', 1.5);  % edges of the control
-ylim([-1.2 3.2]);  xlabel('$t$', 'Interpreter', 'latex', 'FontSize', 18);  ylabel('$x$', 'Interpreter', 'latex', 'FontSize', 18);
-cb = colorbar;  cb.Label.String = '$u-u_{\varepsilon=0}$';  cb.Label.Interpreter = 'latex';  cb.Label.FontSize = 16;  cb.FontSize = 13;
-set(gca, 'FontSize', 14);
-exportgraphics(gcf, 'fig3d_heat.pdf', 'ContentType', 'vector');
-
-% ---- E: final shift against initial width perturbation ---------------------------------------
+% ---- B: final shift against initial width perturbation ---------------------------------------
 sw = [-0.2 -0.15 -0.1 -0.05 -0.02 0.02 0.05 0.1 0.15 0.2];
 phs = zeros(size(sw));  oms = zeros(size(sw));
 for k = 1:numel(sw)
@@ -62,7 +46,7 @@ for k = 1:numel(sw)
 end
 save('fig3_cases.mat', 'out', 'oms', 'phs', 'sw');
 fid = fopen('fig3_tikz_coords.txt', 'a');  fprintf(fid, 'sweep\n');  fprintf(fid, '%.4f %.5f\n', [oms; phs]);  fclose(fid);
-% ---- D plot: nonlinear edge flow of Section 3.3 (centre s and half-width h) -------------------------------
+% ---- B plot: nonlinear edge flow of Section 3.3 (centre s and half-width h) -------------------------------
 tauf = @(x, y) par.eps*(1 - cos(x.*y));
 oo = linspace(-0.22, 0.22, 45);  phn = zeros(size(oo));
 for k = 1:numel(oo)

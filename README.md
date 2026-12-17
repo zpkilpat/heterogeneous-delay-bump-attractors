@@ -1,55 +1,74 @@
-# Delay heterogeneity and bump attractors: MATLAB code
+# Heterogeneous delays and bump attractors
 
 MATLAB code for "Heterogeneous Delays Bias Bump Stability While Preserving a Continuous Attractor" by Noah Parks and Zachary P. Kilpatrick (Biological Cybernetics, submitted).
-The code reproduces every simulation figure in the paper. It is released under the MIT License.
 
-- Software: MATLAB R2026b, base MATLAB only (no toolboxes).
-- Paper: [link to be added]
+The code simulates a neural field on a ring whose coupling delay depends on the positions of both the presynaptic and the postsynaptic unit. It reproduces every simulation figure of the paper (Figs. 3 to 8).
 
-## Layout
+- Requires MATLAB R2026b. It uses base MATLAB only, with no toolboxes.
+- Released under the MIT License.
+- Paper: link to be added.
 
-- `src/` model code
-  - `sim_hetdelay_ring.m` full neural field on the ring with a hard delay plus weak heterogeneity, `tau + eps*f(x,y)`, steep sigmoid firing rate
-  - `exact_shift.m` final shift from the four edge delays (Eq. 6) and the leading nonzero Evans root
-  - `reduced_hetdelay.m` closed form of the reduced system for the width and shift (Eq. 11)
-  - `reduced_modes_shift.m` reduced Fourier-mode system, used as a numerical check
-  - `heaviside_ring_delay.m` Heaviside ring with an activity-dependent delay (Section 5), reduced to the two cosine coefficients and one delay per location
-  - `layer_model.m` edge-layer model of the same system (Section 5)
-  - `sim_evolving_delay.m` smooth-gain ring with an activity-dependent delay and a constant-delay control
-  - `drift_run.m`, `base_par.m` helpers (control run with eps = 0 subtracted, default parameters)
-  - `panel_letter.m`, `scale_fonts.m` figure helpers (panel letters and font sizes shared across figures)
-- `figures/` one script per figure; each saves its figure and a `.mat` data file in the folder it is run from
+## Quick start
 
-## Reproducing the figures
+From the folder that contains this file, run
 
-| figure | script | notes |
-|---|---|---|
-| Fig. 3 | `fig3_cases.m`, `fig3_run.m` | panels B, C (width relaxation and position drift) and D (final shift against the initial width perturbation, with the nonlinear edge flow); about 1 min; writes the curves for B and C (`fig3_tikz_coords.txt`). Panel A is drawn in TikZ. `fig3_cases.m` also writes a space-time heat map (`fig3d_heat.pdf`) that is not in the paper |
-| Fig. 4 | `fig4_spacetime.m` | activity near the two edges and edge displacements after a width perturbation; under 1 min |
-| Fig. 5 | `fig5_exactshift.m` | final shift against initial position, heterogeneity strength and delay type; about 3 min |
-| Fig. 6 | `fig6_plane.m` | polar map of the net shift and zoomed trajectories (strong heterogeneity); about 1 min |
-| Fig. 7 | `fig7ab_run.m`, `fig7c_run.m`, `fig7c_modes_run.m`, `fig7c_modes_combine.m`, then `fig7_fourier.m` | A, B: full model and reduced Fourier system (under a minute). C: the mode-system points take about 15 min in all, so run the 12 chunks in parallel (`matlab -batch "chunk=1; fig7c_modes_run"`, chunk = 1..12), then `fig7c_modes_combine`. `fig7_fourier.m` draws the three panels from the saved data. `fig7ab_plot.m` and `fig7c_plot.m` draw standalone versions of A, B and C |
-| Fig. 8 | `fig8_activity_delay.m` | activity-dependent delay: bump and delay profile, the three perturbation types, shift relaxation, retained shift against beta; about 1 min |
+```matlab
+reproduce_figure(5)        % one figure, here Fig. 5
+reproduce_figure('all')    % Figs. 3 to 8
+```
 
-Figs. 1 and 2 are schematics (TikZ, with a plotted delay surface in Fig. 2C) and are not produced by this code. Script and output names follow the figure numbers in the paper.
+Each figure and the data behind it are written to a new folder `output/`. Typical run times are given in the table below.
+
+## Which script makes which figure
+
+| figure | what it shows | scripts in `figures/` | run time |
+|---|---|---|---|
+| Fig. 3 | the final shift against the initial width perturbation with the nonlinear edge flow (panel B), and width relaxation and position drift after a width perturbation (panels C, D) | `fig3_cases.m` | about 1 min |
+| Fig. 4 | space-time picture of a width perturbation near the two bump edges | `fig4_spacetime.m` | under 1 min |
+| Fig. 5 | final shift against initial position, heterogeneity strength and delay type, from the full model and the exact formula | `fig5_exactshift.m` | about 3 min |
+| Fig. 6 | polar map of the net shift, and zoomed trajectories, for strong heterogeneity | `fig6_plane.m` | about 1 min |
+| Fig. 7 | Fourier reduction against the full model | `fig7ab_run.m`, `fig7c_run.m`, `fig7c_modes_run.m` (12 chunks), `fig7c_modes_combine.m`, then `fig7_fourier.m` | about 15 min |
+| Fig. 8 | activity-dependent delay | `fig8_activity_delay.m` | about 1 min |
+
+Figs. 1 and 2 are schematics and are not produced by this code. Panel A of Fig. 3 is also a drawing. `fig3_cases.m` writes the curves used for panels C and D to `fig3_tikz_coords.txt`.
+
+To run a single script instead, change into `figures/` and call it by name. Scripts add `src/` to the path themselves and write their outputs to the folder they are run from.
 
 ```matlab
 cd figures
-fig3_cases
+fig4_spacetime
 ```
 
-Scripts add `../src` to the path themselves and write their outputs into the folder they are run from.
+Fig. 7C is computed in 12 chunks so that it can be run in parallel. `reproduce_figure(7)` runs them one after another. To run them in parallel, start 12 MATLAB sessions with `matlab -batch "chunk=1; fig7c_modes_run"` (chunk = 1 to 12) after running `fig7c_run`, and then run `fig7c_modes_combine` and `fig7_fourier`.
 
-## Checks
+## Folder layout
 
-`check_fourier_formula.m`, `check_fourier_small_eps.m`, `check_reduced_modes.m`, `check_edgeflow_long_delays.m`, `activity_decay_rates.m` and `fig_rates.m` compare the reduced systems and closed forms with the full model. They are not figures. `check_fourier_formula.m` needs `p3_data.mat`, full-model simulations for a presynaptic and a postsynaptic delay, which are not included, and stops with an error message without it.
+```
+reproduce_figure.m    one-command driver for Figs. 3 to 8
+src/                  model code and helpers
+figures/              one set of scripts per figure of the paper
+```
 
-## Notes
+### `src/`
+
+| file | purpose |
+|---|---|
+| `sim_hetdelay_ring.m` | full neural field on the ring with delay `tau + eps*f(x,y)` and a steep sigmoid firing rate |
+| `drift_run.m` | full-model drift after a width perturbation, with the `eps = 0` control subtracted |
+| `base_par.m` | default parameters of the full-model runs |
+| `exact_shift.m` | final shift per unit width perturbation from the four edge delays (Eq. 6), and the leading nonzero Evans root |
+| `reduced_hetdelay.m` | closed form of the reduced system for the width and shift (Eq. 11) |
+| `reduced_modes_shift.m` | reduced Fourier-mode system (Eqs. 14 and 15) |
+| `heaviside_ring_delay.m` | exact Heaviside ring with an activity-dependent delay (Section 5), reduced to two cosine coefficients and one delay per location |
+| `layer_model.m` | edge-layer model of the same system (Section 5) |
+| `panel_letter.m`, `scale_fonts.m` | figure helpers that keep panel letters and font sizes the same across figures |
+
+## Numerical notes
 
 - A smooth, steep sigmoid replaces the Heaviside function in the full model. With a hard threshold the bump pins to the grid for drifts smaller than the grid spacing. The Section 5 simulations use the exact Heaviside ring with the cosine reduction, so they need no smoothing.
-- Run the eps = 0 control. The bump must not drift (translation invariance), and `drift_run.m` subtracts it.
-- Keep the initial width perturbation small. The theory is linear in omega(0).
-- Resolution matters for the Heaviside ring. The retained shift in Fig. 8D needs at least 2^15 grid points, since coarser grids quantize the active set.
+- Every drift is measured against an `eps = 0` control run. The bump must not drift without heterogeneity (translation invariance), and `drift_run.m` subtracts that control.
+- The initial width perturbation is kept small, since the theory is linear in omega(0).
+- The Heaviside ring needs a fine grid. The retained shift in Fig. 8D needs at least 2^15 grid points, since coarser grids quantize the active set.
 
 ## Authors
 

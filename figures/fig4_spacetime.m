@@ -1,4 +1,3 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG4_SPACETIME  Full-model space-time picture of a width perturbation with a heterogeneous delay.
 %  Presynaptic delay f(y) = 1 - cos(2y), eps = 0.5, bump centred at s = 1, expansion omega(0) = 0.01. Everything is shown per unit omega(0).
 %  A  the activity u(x,t) itself, shown only near the right and left edges (the interior and the exterior of the bump are cut out), for omega(0) = 0.05;
@@ -7,6 +6,7 @@ addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 %     and eps = 0.5; for eps = 0.5 both edges end at the same shifted position phi_inf (dotted: the exact shift).
 %  The simulated shift per unit omega(0) approaches Eq. (6) as omega(0) -> 0. The script also prints the ratio of the simulated
 %  to the exact shift for omega(0) = 0.01, 0.05, 0.1 (about 0.98, 0.87, 0.74), which is quoted in the caption. About 3 min.
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 par = base_par();  par.eps = 0.5;  par.tau = 0;  par.f = @(x,y) 1 - cos(2*y);  par.T = 12;  par.s0 = 1.0;
 abar = pi/2 - 0.5*asin(par.theta);  exu = exact_shift(par, par.s0);          % exact shift per unit omega(0)
 for om_t = [0.05 0.1]                                          % amplitude check: ratio of simulated to exact shift

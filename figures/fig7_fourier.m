@@ -1,8 +1,8 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG7_FOURIER  Fig. 7: Fourier reduction against the full model, three panels in one figure.
 %  A  modulus of the first Fourier mode          (fig7ab_data.mat, from fig7ab_run.m)
 %  B  moduli of the higher modes                  (fig7ab_data.mat)
 %  C  final position against the bump centre s    (fig7c_data.mat from fig7c_run.m, fig7c_modes_data.mat from fig7c_modes_combine.m)
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 S = load('fig7ab_data.mat');  D = load('fig7c_data.mat');  M = load('fig7c_modes_data.mat');
 cols = lines(7);  bl_ = [0 0.447 0.741];  for n_ = 2:4, w_ = 0.18*(n_-2)*1.6;  cols(n_,:) = bl_*(1 - w_) + w_; end   % one hue, lighter for higher modes
 fig = figure('Position', [100 100 1100 340]);

@@ -1,8 +1,8 @@
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 % FIG5_EXACTSHIFT  Fig. 5: three-panel figure validating the exact final shift (Eq. 6) against the full model.
 %  A  trajectories phi(t)/omega(0) from six starting positions
 %  B  final shift versus heterogeneity strength eps
 %  C  final shift versus bump position for presynaptic, postsynaptic and distance-dependent delays
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'src'));
 par = base_par();
 blue = [0 0.447 0.741];  grn = [0.10 0.55 0.25];
 abar = pi/2 - 0.5*asin(par.theta);  Astar = 2*sin(abar);
